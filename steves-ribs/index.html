@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steve's Ribs & Roast — Order Online</title>
+<style>
+  :root {
+    --bg: #1b1310;
+    --panel: #261a15;
+    --panel-2: #2f211a;
+    --line: #4a3428;
+    --cream: #f4e7cf;
+    --muted: #c9b79a;
+    --red: #b3261e;
+    --red-2: #d4372c;
+    --gold: #e8b04a;
+    --green: #4f9a55;
+    --grab: #00b14f;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--cream);
+    line-height: 1.5;
+  }
+  h1, h2, h3, .brand { font-family: Georgia, "Times New Roman", serif; }
+  a { color: var(--gold); }
+  button, input, select, textarea { font: inherit; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(27,19,16,0.95);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .bar {
+    max-width: 1100px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: .5px; }
+  .brand small { display: block; font-size: .7rem; letter-spacing: 3px; color: var(--gold); font-family: system-ui, sans-serif; }
+  nav { display: flex; gap: 6px; }
+  nav a {
+    text-decoration: none; color: var(--cream);
+    padding: 8px 14px; border-radius: 999px; border: 1px solid transparent;
+  }
+  nav a.active { background: var(--red); }
+  nav a:not(.active):hover { border-color: var(--line); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Hero */
+  .hero {
+    display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: center;
+    padding: 12px 0 28px;
+  }
+  .hero h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.1; margin: 0 0 12px; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--muted); margin: 0 0 16px; font-size: 1.05rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: .85rem; padding: 6px 12px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--line);
+  }
+  .hero img {
+    width: 100%; max-height: 380px; object-fit: cover; object-position: top;
+    border-radius: var(--radius); border: 1px solid var(--line);
+    box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  }
+
+  /* Layout */
+  .order-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 24px; align-items: start; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 1.4rem; }
+  .card .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  .step {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--red); font-size: .85rem; font-weight: 700; margin-right: 8px;
+    font-family: system-ui, sans-serif; vertical-align: middle;
+  }
+  .stack > * + * { margin-top: 18px; }
+
+  /* Product */
+  .product {
+    display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+    padding-bottom: 14px; border-bottom: 1px dashed var(--line); margin-bottom: 16px;
+  }
+  .product h3 { margin: 0; font-size: 1.2rem; }
+  .product p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  .price { font-size: 1.6rem; font-weight: 800; color: var(--gold); white-space: nowrap; }
+
+  .sides-label { font-weight: 600; margin: 0 0 8px; }
+  .sides-label em { font-style: normal; color: var(--muted); font-weight: 400; font-size: .9rem; }
+  .sides { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .side {
+    position: relative; text-align: left; cursor: pointer;
+    background: var(--panel-2); color: var(--cream);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  .side .name { display: block; font-weight: 600; font-size: .95rem; }
+  .side .extra { font-size: .8rem; color: var(--muted); }
+  .side .count {
+    position: absolute; top: -8px; right: -8px;
+    min-width: 24px; height: 24px; border-radius: 12px; padding: 0 6px;
+    background: var(--red); font-size: .8rem; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+  }
+  .side.on { border-color: var(--gold); background: #3a291f; }
+  .side.on .count { display: flex; }
+  .side:disabled { opacity: .45; cursor: not-allowed; }
+  .picked { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .slot {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .9rem;
+    background: #3a291f; border: 1px solid var(--gold); border-radius: 999px; padding: 4px 6px 4px 12px;
+  }
+  .slot.empty { border-style: dashed; border-color: var(--line); background: transparent; color: var(--muted); padding-right: 12px; }
+  .slot .x { background: var(--panel-2); border: 0; color: var(--cream); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: .75rem; }
+  .slot .x:hover { background: var(--red); }
+  .hint { color: var(--muted); font-size: .85rem; }
+  .editing-note { background: #2b1f14; border: 1px solid #6b4b1f; color: #ffe2a8; border-radius: 10px; padding: 8px 12px; font-size: .9rem; margin-bottom: 12px; }
+  .cart-qty { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+  .cart-qty button { background: var(--panel-2); color: var(--cream); border: 1px solid var(--line); width: 26px; height: 26px; border-radius: 6px; cursor: pointer; }
+  .cart-qty span { min-width: 22px; text-align: center; font-weight: 700; }
+  .cart-links { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .qty button { background: var(--panel-2); color: var(--cream); border: 0; width: 38px; height: 40px; cursor: pointer; font-size: 1.1rem; }
+  .qty span { width: 40px; text-align: center; font-weight: 700; }
+
+  .btn {
+    border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer;
+    background: var(--red); color: #fff; font-weight: 700;
+  }
+  .btn:hover { background: var(--red-2); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--cream); font-weight: 600; }
+  .btn.ghost:hover { border-color: var(--muted); }
+  .btn.small { padding: 6px 10px; font-size: .85rem; }
+  .btn.block { width: 100%; }
+
+  /* Cart */
+  .cart-empty { color: var(--muted); font-size: .95rem; }
+  .cart-item {
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .cart-item:last-child { border-bottom: 0; }
+  .cart-item .meta { font-size: .85rem; color: var(--muted); }
+  .cart-item .right { text-align: right; white-space: nowrap; }
+  .link-btn { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; text-decoration: underline; padding: 0; }
+  .totals { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--line); }
+  .totals div { display: flex; justify-content: space-between; }
+  .totals .grand { font-size: 1.25rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+
+  /* Form */
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: #1f1611; color: var(--cream);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  textarea { resize: vertical; min-height: 64px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .method {
+    cursor: pointer; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    background: var(--panel-2); display: block;
+  }
+  .method input { display: none; }
+  .method strong { display: block; font-size: 1rem; }
+  .method span { font-size: .85rem; color: var(--muted); font-weight: 400; }
+  .method.on { border-color: var(--gold); background: #3a291f; }
+  .hidden { display: none !important; }
+  .error { color: #ff8a80; font-size: .9rem; margin-top: 8px; min-height: 1.2em; }
+
+  /* Confirmation */
+  .confirm { max-width: 640px; margin: 0 auto; }
+  .confirm .big { font-size: 2.2rem; margin: 0; }
+  .ref { display: inline-block; font-family: ui-monospace, Consolas, monospace; background: var(--panel-2); border: 1px solid var(--line); padding: 4px 10px; border-radius: 8px; color: var(--gold); }
+  .pay { border: 1px dashed var(--gold); border-radius: 12px; padding: 14px 16px; background: #2b1f14; }
+  .pay h3 { margin: 0 0 8px; }
+  .pay dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+  .pay dt { color: var(--muted); }
+  .pay dd { margin: 0; font-weight: 600; }
+  .placeholder { background: #5a3d12; padding: 0 6px; border-radius: 4px; }
+
+  /* Kitchen */
+  .kitchen-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .kitchen-head h1 { margin: 0; }
+  .kitchen-head p { margin: 4px 0 0; color: var(--muted); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filters select { width: auto; }
+  .ktabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .ktabs button {
+    background: none; border: 0; color: var(--muted); cursor: pointer; white-space: nowrap;
+    padding: 10px 16px; font-weight: 700; font-size: 1rem; border-bottom: 3px solid transparent;
+  }
+  .ktabs button:hover { color: var(--cream); }
+  .ktabs button.on { color: var(--cream); border-bottom-color: var(--red); }
+  .ktabs .n { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: .8rem; margin-left: 4px; }
+  .ktabs button.on .n { background: var(--red); border-color: var(--red); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 1.6rem; color: var(--gold); }
+  .stat span { color: var(--muted); font-size: .85rem; }
+  .day { margin-bottom: 22px; }
+  .day-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    border-bottom: 2px solid var(--red); padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .day-head h2 { margin: 0; font-size: 1.3rem; }
+  .day-head .sum { color: var(--muted); font-size: .9rem; }
+  .order {
+    display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: start;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 8px;
+  }
+  .order.done { opacity: .55; }
+  .order .time {
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid #b9852f;
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .order .time.grab { border-left-color: var(--grab); }
+  .order .when-label { font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .order .when-time { font-weight: 800; font-size: 1.25rem; color: var(--cream); line-height: 1.2; }
+  .order .when-sub { font-size: .75rem; color: #9fe3b4; }
+  .order .who { font-weight: 700; }
+  .order .detail { font-size: .88rem; color: var(--muted); }
+  .order .items { font-size: .9rem; margin-top: 4px; }
+  .badge {
+    display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; margin-left: 6px; vertical-align: middle;
+  }
+  .badge.pickup { background: #6b4b1f; color: #ffe2a8; }
+  .badge.grab { background: var(--grab); color: #fff; }
+  .badge.paid { background: #23502a; color: #b9f0bf; }
+  .badge.unpaid { background: #5a1f1b; color: #ffc2bd; }
+  .order .actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 130px; }
+  .order .actions select { padding: 6px 8px; font-size: .85rem; }
+  .empty-state { text-align: center; color: var(--muted); padding: 40px 10px; border: 1px dashed var(--line); border-radius: var(--radius); }
+  .banner { background: #2b1f14; border: 1px solid #6b4b1f; color: #ffe2a8; border-radius: 10px; padding: 10px 14px; font-size: .9rem; margin-bottom: 16px; }
+
+  /* Phone-only "View order" bar */
+  .mbar {
+    display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
+    background: var(--red); color: #fff; border: 0; border-radius: 14px;
+    padding: 14px 18px; font-weight: 700; font-size: 1rem; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    justify-content: space-between; align-items: center;
+  }
+  .mbar .count { background: rgba(0,0,0,.25); border-radius: 999px; padding: 2px 10px; font-size: .85rem; margin-right: 8px; }
+
+  /* Proof of payment */
+  .upload { border: 2px dashed var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+  .upload.has { border-style: solid; border-color: var(--green); }
+  .upload input[type=file] { display: none; }
+  .upload img { max-width: 220px; max-height: 260px; border-radius: 8px; display: block; margin: 10px auto; border: 1px solid var(--line); }
+  .upload .ok { color: #b9f0bf; font-weight: 700; }
+  .proof-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; display: block; margin-left: auto; }
+  .badge.proof { background: #1f3f5a; color: #bfe1ff; }
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; cursor: zoom-out; }
+  .lightbox.on { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 40;
+    background: #23502a; color: #e6ffe8; border: 1px solid #3f8a49; border-radius: 12px;
+    padding: 12px 18px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100% - 24px);
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .hero, .order-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .order { grid-template-columns: 1fr; }
+    .order .actions { flex-direction: row; flex-wrap: wrap; }
+    .order-grid aside.card { position: static !important; scroll-margin-top: 80px; }
+    body.show-mbar .mbar { display: flex; }
+    body.show-mbar footer { padding-bottom: 90px; }
+  }
+  @media (max-width: 480px) {
+    .two, .methods { grid-template-columns: 1fr; }
+    nav a { padding: 6px 10px; font-size: .9rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">Steve's<small>RIBS &amp; ROAST</small></div>
+    <nav>
+      <a href="#order" data-view="order">Order</a>
+      <a href="#kitchen" data-view="kitchen">Kitchen schedule</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ ORDER VIEW ============ -->
+<main class="wrap">
+<section id="view-order" class="view">
+  <div class="hero">
+    <div>
+      <h1>Baby back ribs, <span>slow-cooked for 3–4 hours</span></h1>
+      <p>Made to order with 17 herbs and spices, finished with our BBQ sauce (warning: extremely addictive). Pick it up yourself or have it delivered by Grab anywhere in Metro Manila.</p>
+      <div class="chips">
+        <span class="chip">🔥 Made fresh for every order</span>
+        <span class="chip">🗓️ Order at least 1 day ahead</span>
+        <span class="chip">🥫 BBQ sauce included</span>
+      </div>
+    </div>
+    <img src="menu-poster.webp" alt="Steve's Ribs and Roast: a full rack of baby back ribs with fries and corn and carrots">
+  </div>
+
+  <div class="order-grid">
+    <div class="stack">
+      <!-- Step 1: build a set -->
+      <div class="card">
+        <h2><span class="step">1</span>Build your set</h2>
+        <p class="sub">Every set comes with 2 sides. Regular sides are included, premium sides are +₱75 each.</p>
+
+        <div class="product">
+          <div>
+            <h3>1 Rack of Baby Back Ribs Set</h3>
+            <p>1 full rack of baby back ribs + 2 sides + BBQ sauce</p>
+          </div>
+          <div class="price">₱850</div>
+        </div>
+
+        <p class="sides-label">Regular sides <em>(included)</em></p>
+        <div class="sides" id="sides-regular"></div>
+
+        <p class="sides-label">Premium sides <em>(+₱75 each)</em></p>
+        <div class="sides" id="sides-premium"></div>
+
+        <div class="picked" id="picked"></div>
+        <div class="editing-note" id="editing-note" hidden>✏️ Editing a set in your order. Change the sides or quantity, then click <strong>Save changes</strong>.</div>
+
+        <div class="row">
+          <div class="qty" aria-label="Number of sets">
+            <button type="button" id="qty-minus" aria-label="One fewer">−</button>
+            <span id="qty">1</span>
+            <button type="button" id="qty-plus" aria-label="One more">+</button>
+          </div>
+          <button class="btn" id="add-set" disabled>Add to order — ₱850</button>
+          <button class="btn" id="save-set" hidden>Save changes</button>
+          <button class="btn ghost" id="cancel-edit" type="button" hidden>Cancel</button>
+          <button class="link-btn" id="reset-sides" type="button">Clear sides</button>
+        </div>
+      </div>
+
+      <!-- Step 2: when & how -->
+      <div class="card">
+        <h2><span class="step">2</span>When and how</h2>
+        <p class="sub">Ribs take 3–4 hours to cook, so orders are for tomorrow or later.</p>
+
+        <form id="order-form" novalidate class="stack">
+          <div class="methods" id="methods">
+            <label class="method on">
+              <input type="radio" name="method" value="pickup" checked>
+              <strong>🏠 Pickup</strong>
+              <span>Collect from Steve's kitchen. No delivery fee.</span>
+            </label>
+            <label class="method">
+              <input type="radio" name="method" value="grab">
+              <strong>🛵 Grab delivery</strong>
+              <span>We book a GrabExpress rider. You pay the delivery fee.</span>
+            </label>
+          </div>
+
+          <div class="two">
+            <div>
+              <label for="date" id="date-label">Pickup date</label>
+              <input type="date" id="date" required>
+            </div>
+            <div>
+              <label for="time" id="time-label">Pickup time</label>
+              <select id="time" required></select>
+            </div>
+          </div>
+
+          <div class="two">
+            <div>
+              <label for="name">Your name</label>
+              <input id="name" autocomplete="name" placeholder="Juan dela Cruz" required>
+            </div>
+            <div>
+              <label for="phone">Mobile number</label>
+              <input id="phone" type="tel" autocomplete="tel" placeholder="0917 123 4567" required>
+            </div>
+          </div>
+
+          <div id="address-wrap" class="hidden">
+            <label for="address">Delivery address</label>
+            <textarea id="address" placeholder="House/unit no., street, barangay, city. Add a landmark to help the rider."></textarea>
+          </div>
+
+          <div>
+            <label for="notes">Notes for Steve <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+            <input id="notes" placeholder="Extra sauce, gate code, etc.">
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <aside class="card" id="summary" style="position:sticky; top:84px;">
+      <h2>Your order</h2>
+      <div id="cart"></div>
+      <div class="totals">
+        <div><span>Subtotal</span><span id="subtotal">₱0</span></div>
+        <div id="grab-line" class="hidden"><span>Grab delivery</span><span>paid to rider</span></div>
+        <div class="grand"><span>Total</span><span id="total">₱0</span></div>
+      </div>
+      <p class="note" id="when-summary"></p>
+      <button class="btn block" id="place" style="margin-top:12px" disabled>Place order</button>
+      <div class="error" id="error"></div>
+      <p class="note">Next: you'll see our GCash and bank details, and can upload a screenshot of your payment. Your slot is confirmed once Steve checks it.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ CONFIRMATION VIEW ============ -->
+<section id="view-confirm" class="view">
+  <div class="confirm card stack">
+    <div>
+      <p class="big">🎉 Order received!</p>
+      <p>Thanks, <strong id="c-name"></strong>. Your reference number is <span class="ref" id="c-ref"></span></p>
+    </div>
+    <div id="c-summary"></div>
+    <div class="pay">
+      <h3>Pay to confirm your slot</h3>
+      <p class="note" style="margin-top:0">Send <strong id="c-total"></strong> using either option below, and put your reference number in the message.</p>
+      <dl>
+        <dt>GCash</dt><dd><span class="placeholder">0917 XXX XXXX</span> · <span class="placeholder">Steve ___</span></dd>
+        <dt>Bank</dt><dd><span class="placeholder">BPI / BDO</span> · <span class="placeholder">Account name</span> · <span class="placeholder">Account no.</span></dd>
+      </dl>
+    </div>
+
+    <div>
+      <h3 style="margin:0 0 6px">Upload proof of payment</h3>
+      <p class="note" style="margin:0 0 10px">After paying, upload a screenshot of your GCash or bank receipt. Steve checks it and confirms your slot.</p>
+      <label class="upload" id="upload-box" style="font-weight:400; cursor:pointer">
+        <input type="file" id="proof-file" accept="image/*">
+        <div id="upload-empty">
+          <div style="font-size:2rem">📷</div>
+          <strong>Tap to choose your receipt screenshot</strong>
+          <div class="note">JPG or PNG image</div>
+        </div>
+        <div id="upload-done" hidden>
+          <div class="ok">✓ Proof of payment received</div>
+          <img id="proof-preview" alt="Your uploaded payment receipt">
+          <span class="link-btn">Choose a different image</span>
+        </div>
+      </label>
+      <div class="error" id="upload-error"></div>
+    </div>
+    <p class="note" id="c-method-note"></p>
+    <div class="row">
+      <button class="btn" id="new-order">Place another order</button>
+      <a class="btn ghost" href="#kitchen" style="text-decoration:none">See kitchen schedule (demo)</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KITCHEN VIEW ============ -->
+<section id="view-kitchen" class="view">
+  <div class="banner">👨‍🍳 This page is for Steve. In this sample, orders are saved only in this browser. A real version would need a shared online database and a login, so every order shows up for Steve on any device.</div>
+
+  <div class="kitchen-head">
+    <div>
+      <h1>Kitchen schedule</h1>
+      <p>Orders by day and time, so you know when to start cooking and who's coming.</p>
+    </div>
+    <div class="filters">
+      <select id="f-method" aria-label="Delivery channel">
+        <option value="all">Pickup + Grab</option>
+        <option value="pickup">Pickup only</option>
+        <option value="grab">Grab only</option>
+      </select>
+      <button class="btn ghost small" id="demo">Add demo orders</button>
+      <button class="btn ghost small" id="clear">Clear all</button>
+    </div>
+  </div>
+
+  <div class="ktabs" role="tablist" aria-label="Which orders">
+    <button type="button" role="tab" data-range="todo" class="on">To do <span class="n" id="n-todo">0</span></button>
+    <button type="button" role="tab" data-range="done">Completed <span class="n" id="n-done">0</span></button>
+    <button type="button" role="tab" data-range="all">All orders <span class="n" id="n-all">0</span></button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div id="schedule"></div>
+</section>
+</main>
+
+<button class="mbar" id="mbar" type="button"><span><span class="count" id="mbar-count">0</span>View order</span><span id="mbar-total">₱0</span></button>
+<div class="toast" id="toast" role="status"></div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" alt="Proof of payment, enlarged"></div>
+
+<footer>Steve's Ribs &amp; Roast · Metro Manila · Sample website (not taking real orders)</footer>
+
+<script>
+(() => {
+  // ---------- Menu data ----------
+  const SET_PRICE = 850;
+  const PREMIUM_PRICE = 75;
+  const SIDES = [
+    { id: 'fries',        name: 'Fries',                  premium: false },
+    { id: 'corn',         name: 'Corn & Carrots',         premium: false },
+    { id: 'mash',         name: 'Mashed Potatoes',        premium: false },
+    { id: 'truffle-fries',name: 'Truffle Parmesan Fries', premium: true },
+    { id: 'mac',          name: 'Mac N 3 Cheese',         premium: true },
+    { id: 'truffle-mash', name: 'Truffle Mashed Potatoes',premium: true },
+    { id: 'twister',      name: 'Twister Fries',          premium: true },
+    { id: 'crisscut',     name: 'Criss Cut Fries',        premium: true },
+  ];
+  const sideById = Object.fromEntries(SIDES.map(s => [s.id, s]));
+  // Time slots Steve offers (24h). Easy to change.
+  const SLOTS = ['11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+  const LEAD_DAYS = 1; // earliest order = tomorrow
+  const STORE_KEY = 'steves-ribs-orders';
+  const STATUSES = ['New', 'Proof sent', 'Paid', 'Cooking', 'Ready', 'Done'];
+  const payBadge = o => o.status === 'New' ? ['unpaid', 'Unpaid']
+    : o.status === 'Proof sent' ? ['proof', 'Check payment'] : ['paid', 'Paid'];
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const peso = n => '₱' + n.toLocaleString('en-PH');
+  const pad = n => String(n).padStart(2, '0');
+  const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmtDate = iso => new Date(iso + 'T00:00').toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' });
+  const fmtTime = t => { const [h, m] = t.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`; };
+  const minus = (t, mins) => { const [h, m] = t.split(':').map(Number); const x = Math.max(0, h * 60 + m - mins); return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const setPrice = sides => SET_PRICE + sides.filter(id => sideById[id].premium).length * PREMIUM_PRICE;
+  const sidesText = sides => sides.map(id => sideById[id].name + (sideById[id].premium ? ' (+₱75)' : '')).join(' + ');
+
+  const loadOrders = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return []; } };
+  const saveOrders = list => localStorage.setItem(STORE_KEY, JSON.stringify(list));
+
+  // ---------- State ----------
+  let chosen = [];   // up to 2 side ids for the set being built
+  let qty = 1;
+  let cart = [];     // [{ sides:[a,b], qty }]
+  let editing = null; // index of the cart item being edited, or null
+
+  // ---------- Step 1: sides picker ----------
+  function renderSides() {
+    ['regular', 'premium'].forEach(kind => {
+      const box = $('sides-' + kind);
+      box.innerHTML = '';
+      SIDES.filter(s => s.premium === (kind === 'premium')).forEach(s => {
+        const count = chosen.filter(id => id === s.id).length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'side' + (count ? ' on' : '');
+        b.innerHTML = `<span class="name">${s.name}</span><span class="extra">${s.premium ? '+₱75' : 'Included'}</span><span class="count">×${count}</span>`;
+        b.title = count ? 'Tap to remove' : 'Tap to add';
+        b.onclick = () => {
+          if (count && chosen.length === 2) {
+            // Already picked and the set is full: tap again to remove it.
+            chosen.splice(chosen.lastIndexOf(s.id), 1);
+          } else if (chosen.length < 2) {
+            chosen.push(s.id);
+          } else {
+            // Set is full: swap out the older pick for this one.
+            chosen.shift(); chosen.push(s.id);
+          }
+          renderSides();
+        };
+        box.appendChild(b);
+      });
+    });
+    // Show the two side slots, each with an ✕ to remove it.
+    const slots = [0, 1].map(n => chosen[n]
+      ? `<span class="slot">Side ${n + 1}: <strong>${sideById[chosen[n]].name}</strong><button type="button" class="x" data-slot="${n}" aria-label="Remove ${sideById[chosen[n]].name}">✕</button></span>`
+      : `<span class="slot empty">Side ${n + 1}: pick one</span>`).join('');
+    $('picked').innerHTML = slots + `<span class="hint">${chosen.length === 2 ? 'Tap another side to swap it in.' : 'You can pick the same side twice.'}</span>`;
+    $('picked').querySelectorAll('[data-slot]').forEach(x => x.onclick = () => { chosen.splice(+x.dataset.slot, 1); renderSides(); });
+    $('add-set').hidden = editing !== null;
+    $('save-set').hidden = editing === null;
+    $('cancel-edit').hidden = editing === null;
+    $('save-set').disabled = chosen.length !== 2;
+    $('editing-note').hidden = editing === null;
+    $('qty').textContent = qty;
+    const ready = chosen.length === 2;
+    $('add-set').disabled = !ready;
+    $('add-set').textContent = `Add to order — ${peso((ready ? setPrice(chosen) : SET_PRICE) * qty)}`;
+    $('save-set').textContent = `Save changes — ${peso((ready ? setPrice(chosen) : SET_PRICE) * qty)}`;
+  }
+  function stopEditing() { editing = null; chosen = []; qty = 1; renderSides(); renderCart(); }
+  $('save-set').onclick = () => {
+    if (editing === null || chosen.length !== 2) return;
+    cart[editing] = { sides: [...chosen], qty };
+    stopEditing();
+  };
+  $('cancel-edit').onclick = stopEditing;
+  $('qty-minus').onclick = () => { qty = Math.max(1, qty - 1); renderSides(); };
+  $('qty-plus').onclick = () => { qty = Math.min(20, qty + 1); renderSides(); };
+  $('reset-sides').onclick = () => { chosen = []; renderSides(); };
+  $('add-set').onclick = () => {
+    const key = [...chosen].sort().join('|');
+    const same = cart.find(i => [...i.sides].sort().join('|') === key);
+    if (same) same.qty += qty; else cart.push({ sides: [...chosen], qty });
+    chosen = []; qty = 1;
+    renderSides(); renderCart();
+  };
+
+  // ---------- Cart ----------
+  function cartTotal() { return cart.reduce((t, i) => t + setPrice(i.sides) * i.qty, 0); }
+  function renderCart() {
+    const box = $('cart');
+    if (!cart.length) {
+      box.innerHTML = '<p class="cart-empty">No sets yet. Build a set on the left and add it here.</p>';
+    } else {
+      box.innerHTML = cart.map((i, n) => `
+        <div class="cart-item"${editing === n ? ' style="outline:1px solid var(--gold);outline-offset:4px;border-radius:6px"' : ''}>
+          <div>
+            <div><strong>Rack Set</strong></div>
+            <div class="meta">${esc(sidesText(i.sides))}</div>
+            <div class="cart-qty">
+              <button type="button" data-dec="${n}" aria-label="One fewer">−</button>
+              <span>${i.qty}</span>
+              <button type="button" data-inc="${n}" aria-label="One more">+</button>
+            </div>
+          </div>
+          <div class="right">
+            <div>${peso(setPrice(i.sides) * i.qty)}</div>
+            <div class="cart-links">
+              <button class="link-btn" data-edit="${n}">Edit</button>
+              <button class="link-btn" data-remove="${n}">Remove</button>
+            </div>
+          </div>
+        </div>`).join('');
+      const fixEditing = n => { if (editing === n) stopEditing(); else if (editing !== null && editing > n) editing--; };
+      box.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { const n = +b.dataset.remove; cart.splice(n, 1); fixEditing(n); renderCart(); });
+      box.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { const i = cart[+b.dataset.inc]; i.qty = Math.min(20, i.qty + 1); renderCart(); });
+      box.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+        const n = +b.dataset.dec;
+        if (cart[n].qty > 1) cart[n].qty--; else { cart.splice(n, 1); fixEditing(n); }
+        renderCart();
+      });
+      box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+        editing = +b.dataset.edit;
+        chosen = [...cart[editing].sides]; qty = cart[editing].qty;
+        renderSides(); renderCart();
+        document.querySelector('.order-grid .card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    const total = cartTotal();
+    $('subtotal').textContent = peso(total);
+    $('total').textContent = peso(total);
+    $('place').disabled = !cart.length;
+    const sets = cart.reduce((t, i) => t + i.qty, 0);
+    $('mbar-count').textContent = `${sets} set${sets === 1 ? '' : 's'}`;
+    $('mbar-total').textContent = peso(total);
+    updateMbar();
+    updateWhen();
+  }
+
+  // Phone bar: show when there's something in the order, we're on the Order page,
+  // and the order summary isn't already on screen.
+  let summaryOnScreen = false;
+  function updateMbar() {
+    const onOrder = $('view-order').classList.contains('active');
+    document.body.classList.toggle('show-mbar', onOrder && cart.length > 0 && !summaryOnScreen);
+  }
+  new IntersectionObserver(([e]) => { summaryOnScreen = e.isIntersecting; updateMbar(); }, { threshold: 0.15 }).observe($('summary'));
+  $('mbar').onclick = () => $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // ---------- Step 2: method, date, time ----------
+  const method = () => document.querySelector('input[name=method]:checked').value;
+  document.querySelectorAll('input[name=method]').forEach(r => r.onchange = () => {
+    document.querySelectorAll('.method').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    const grab = method() === 'grab';
+    $('address-wrap').classList.toggle('hidden', !grab);
+    $('grab-line').classList.toggle('hidden', !grab);
+    $('date-label').textContent = grab ? 'Delivery date' : 'Pickup date';
+    $('time-label').textContent = grab ? 'Delivery time' : 'Pickup time';
+    updateWhen();
+  });
+
+  const minDate = isoDate(addDays(new Date(), LEAD_DAYS));
+  $('date').min = minDate;
+  $('date').max = isoDate(addDays(new Date(), 30));
+  $('date').value = minDate;
+  $('time').innerHTML = SLOTS.map(t => `<option value="${t}">${fmtTime(t)}</option>`).join('');
+  $('time').value = '18:00';
+  ['date', 'time'].forEach(id => $(id).onchange = updateWhen);
+
+  function updateWhen() {
+    const d = $('date').value;
+    $('when-summary').textContent = d
+      ? `${method() === 'grab' ? '🛵 Grab delivery' : '🏠 Pickup'} on ${fmtDate(d)} at ${fmtTime($('time').value)}`
+      : '';
+  }
+
+  // ---------- Place order ----------
+  $('place').onclick = () => {
+    const err = $('error');
+    const name = $('name').value.trim();
+    const phone = $('phone').value.trim();
+    const address = $('address').value.trim();
+    const date = $('date').value;
+    if (!cart.length) return err.textContent = 'Add at least one set.';
+    if (!date || date < minDate) return err.textContent = 'Please pick tomorrow or a later date.';
+    if (!name) return err.textContent = 'Please enter your name.';
+    if (!/^(\+?63|0)9\d{9}$/.test(phone.replace(/[\s-]/g, ''))) return err.textContent = 'Please enter a PH mobile number, like 0917 123 4567.';
+    if (method() === 'grab' && address.length < 10) return err.textContent = 'Please enter the full delivery address for the Grab rider.';
+    err.textContent = '';
+
+    const order = {
+      ref: 'SR-' + Date.now().toString(36).toUpperCase().slice(-6),
+      createdAt: new Date().toISOString(),
+      date, time: $('time').value, method: method(),
+      name, phone, address: method() === 'grab' ? address : '',
+      notes: $('notes').value.trim(),
+      items: cart.map(i => ({ sides: i.sides, qty: i.qty })),
+      total: cartTotal(),
+      status: 'New',
+    };
+    const list = loadOrders(); list.push(order); saveOrders(list);
+    showConfirm(order);
+    cart = []; renderCart();
+    ['name', 'phone', 'address', 'notes'].forEach(id => $(id).value = '');
+  };
+
+  function showConfirm(o) {
+    $('c-name').textContent = o.name;
+    $('c-ref').textContent = o.ref;
+    $('c-total').textContent = peso(o.total);
+    $('c-summary').innerHTML = `
+      <p><strong>${o.method === 'grab' ? '🛵 Grab delivery' : '🏠 Pickup'}</strong> on <strong>${fmtDate(o.date)}</strong> at <strong>${fmtTime(o.time)}</strong></p>
+      ${o.items.map(i => `<div class="cart-item"><div><strong>${i.qty} × Rack Set</strong><div class="meta">${esc(sidesText(i.sides))}</div></div><div class="right">${peso(setPrice(i.sides) * i.qty)}</div></div>`).join('')}
+      <div class="totals"><div class="grand"><span>Total</span><span>${peso(o.total)}</span></div></div>`;
+    $('c-method-note').textContent = o.method === 'grab'
+      ? `We'll book a GrabExpress rider to ${o.address}. The delivery fee is paid to the rider, and we'll text you the tracking link on ${fmtDate(o.date)}.`
+      : `Pickup address: [Steve's kitchen address]. We'll text ${o.phone} when your ribs are ready.`;
+    currentRef = o.ref;
+    showProof(o.proof);
+    go('confirm');
+  }
+
+  // ---------- Proof of payment upload ----------
+  let currentRef = null;
+  function showProof(dataUrl) {
+    $('upload-box').classList.toggle('has', !!dataUrl);
+    $('upload-empty').hidden = !!dataUrl;
+    $('upload-done').hidden = !dataUrl;
+    if (dataUrl) $('proof-preview').src = dataUrl;
+    $('upload-error').textContent = '';
+  }
+  // Shrink the photo so it fits in the browser's storage (phone screenshots can be several MB).
+  function shrinkImage(file, maxSide = 1000) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        resolve(c.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = () => reject(new Error('That file could not be read as an image.'));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  $('proof-file').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file || !currentRef) return;
+    if (!file.type.startsWith('image/')) return $('upload-error').textContent = 'Please choose an image (a screenshot or photo of your receipt).';
+    try {
+      const dataUrl = await shrinkImage(file);
+      const orders = loadOrders();
+      const o = orders.find(x => x.ref === currentRef);
+      if (!o) throw new Error('Order not found.');
+      o.proof = dataUrl;
+      o.proofAt = new Date().toISOString();
+      if (o.status === 'New') o.status = 'Proof sent';
+      saveOrders(orders);
+      showProof(dataUrl);
+    } catch (err) {
+      $('upload-error').textContent = err.name === 'QuotaExceededError'
+        ? 'This sample ran out of browser storage. Click "Clear all" on the kitchen page and try again.'
+        : err.message;
+    }
+  };
+  $('new-order').onclick = () => go('order');
+
+  // ---------- Kitchen schedule ----------
+  function renderKitchen() {
+    const range = kRange, m = $('f-method').value;
+    const today = isoDate(new Date());
+    const all = loadOrders();
+    // To do = anything not marked Done (including overdue ones from past days).
+    // Completed = marked Done, newest first.
+    const list = all
+      .filter(o => range === 'all' || (range === 'done' ? o.status === 'Done' : o.status !== 'Done'))
+      .filter(o => m === 'all' || o.method === m)
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (range === 'done' ? -1 : 1));
+
+    const active = list.filter(o => o.status !== 'Done');
+    const racks = active.reduce((t, o) => t + o.items.reduce((s, i) => s + i.qty, 0), 0);
+    const doneCount = all.filter(o => o.status === 'Done').length;
+    const byMethod = all.filter(o => m === 'all' || o.method === m);
+    $('n-todo').textContent = byMethod.filter(o => o.status !== 'Done').length;
+    $('n-done').textContent = byMethod.filter(o => o.status === 'Done').length;
+    $('n-all').textContent = byMethod.length;
+    document.querySelectorAll('.ktabs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.range === range);
+      b.setAttribute('aria-selected', b.dataset.range === range);
+    });
+    $('stats').innerHTML = `
+      <div class="stat"><b>${list.length}</b><span>orders shown</span></div>
+      <div class="stat"><b>${racks}</b><span>racks still to cook</span></div>
+      <div class="stat"><b>${list.filter(o => o.method === 'pickup').length} / ${list.filter(o => o.method === 'grab').length}</b><span>pickup / Grab</span></div>
+      <div class="stat"><b>${peso(list.reduce((t, o) => t + o.total, 0))}</b><span>sales · ${active.filter(o => o.status === 'New').length} unpaid · ${active.filter(o => o.status === 'Proof sent').length} to check</span></div>`;
+
+    if (!list.length) {
+      $('schedule').innerHTML = range === 'done'
+        ? `<div class="empty-state">No completed orders yet. When an order is finished, set its status to <strong>Done</strong> and it moves here.</div>`
+        : `<div class="empty-state">${range === 'todo' && doneCount ? 'All caught up! 🎉 Nothing left to do.' : 'No orders yet.'}<br><br><button class="btn" type="button" onclick="document.getElementById('demo').click()">Load sample orders</button></div>`;
+      return;
+    }
+
+    const byDay = {};
+    list.forEach(o => (byDay[o.date] = byDay[o.date] || []).push(o));
+    $('schedule').innerHTML = Object.entries(byDay).map(([day, orders]) => {
+      const dayRacks = orders.reduce((t, o) => t + o.items.reduce((s, i) => s + i.qty, 0), 0);
+      const first = orders[0].time;
+      const [h, mm] = first.split(':').map(Number);
+      const startBy = `${pad(Math.max(0, h - 4))}:${pad(mm)}`;
+      return `
+      <div class="day">
+        <div class="day-head">
+          <h2>${fmtDate(day)}${day === today ? ' · Today' : ''}</h2>
+          <span class="sum">${orders.length} order${orders.length > 1 ? 's' : ''} · ${dayRacks} rack${dayRacks > 1 ? 's' : ''} · start cooking by ${fmtTime(startBy)}</span>
+        </div>
+        ${orders.map(o => `
+          <div class="order ${o.status === 'Done' ? 'done' : ''}">
+            <div class="time ${o.method}">
+              <span class="when-label">${o.method === 'grab' ? '🛵 Delivery at' : '🏠 Pickup at'}</span>
+              <span class="when-time">${fmtTime(o.time)}</span>
+              ${o.method === 'grab' ? `<span class="when-sub">Book rider by ${fmtTime(minus(o.time, 45))}</span>` : ''}
+            </div>
+            <div>
+              <div class="who">${esc(o.name)}
+                <span class="badge ${o.method}">${o.method === 'grab' ? 'Grab' : 'Pickup'}</span>
+                <span class="badge ${payBadge(o)[0]}">${payBadge(o)[1]}</span>
+              </div>
+              <div class="detail">${esc(o.ref)} · ${esc(o.phone)}${o.address ? ' · 📍 ' + esc(o.address) : ''}</div>
+              <div class="items">${o.items.map(i => `${i.qty} × Rack Set — ${esc(sidesText(i.sides))}`).join('<br>')}</div>
+              ${o.notes ? `<div class="detail">📝 ${esc(o.notes)}</div>` : ''}
+            </div>
+            <div class="actions">
+              <strong style="text-align:right">${peso(o.total)}</strong>
+              ${o.proof ? `<img class="proof-thumb" src="${o.proof}" alt="Proof of payment for ${esc(o.ref)}" title="Proof of payment, click to enlarge">` : ''}
+              <select data-ref="${esc(o.ref)}" aria-label="Order status">
+                ${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    }).join('');
+
+    $('schedule').querySelectorAll('.proof-thumb').forEach(img => img.onclick = () => {
+      $('lightbox-img').src = img.src; $('lightbox').classList.add('on');
+    });
+    $('schedule').querySelectorAll('select[data-ref]').forEach(sel => sel.onchange = () => {
+      const orders = loadOrders();
+      const o = orders.find(x => x.ref === sel.dataset.ref);
+      if (o) {
+        o.status = sel.value; saveOrders(orders); renderKitchen();
+        if (o.status === 'Done' && kRange === 'todo') toast(`✓ ${o.name}'s order is done and moved to the Completed tab.`);
+      }
+    });
+  }
+  $('lightbox').onclick = () => $('lightbox').classList.remove('on');
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3000);
+  }
+  let kRange = 'todo';
+  document.querySelectorAll('.ktabs button').forEach(b => b.onclick = () => { kRange = b.dataset.range; renderKitchen(); });
+  $('f-method').onchange = renderKitchen;
+  $('clear').onclick = () => {
+    if (confirm('Delete all orders saved in this browser? (The sample orders come back next time the page opens.)')) { saveOrders([]); renderKitchen(); }
+  };
+  // Draws a pretend GCash receipt so the demo shows what an uploaded proof looks like.
+  function demoReceipt(amount, ref) {
+    const c = document.createElement('canvas'); c.width = 360; c.height = 640;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0a5bd8'; g.fillRect(0, 0, 360, 640);
+    g.fillStyle = '#fff'; g.fillRect(24, 150, 312, 380);
+    g.textAlign = 'center';
+    g.font = 'bold 34px sans-serif'; g.fillText('GCash', 180, 90);
+    g.font = '16px sans-serif'; g.fillText('SAMPLE RECEIPT', 180, 120);
+    g.fillStyle = '#1c1c1a';
+    g.font = '18px sans-serif'; g.fillText('Sent via GCash', 180, 200);
+    g.font = 'bold 44px sans-serif'; g.fillText(peso(amount), 180, 270);
+    g.font = '16px sans-serif';
+    g.fillText('To: Steve ___', 180, 330);
+    g.fillText('Message: ' + ref, 180, 365);
+    g.fillText('Ref No. 0000 000 000000', 180, 400);
+    g.fillStyle = '#0a8a3a'; g.font = 'bold 20px sans-serif'; g.fillText('✓ Successful', 180, 470);
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+  $('demo').onclick = () => {
+    const t = new Date();
+    const d = n => isoDate(addDays(t, n));
+    const demo = [
+      { name: 'Maria Santos', phone: '0917 555 0101', method: 'grab', date: d(1), time: '12:00', address: '12 Jupiter St, Bel-Air, Makati', items: [{ sides: ['fries', 'corn'], qty: 2 }], status: 'Paid' },
+      { name: 'Paolo Reyes',  phone: '0918 555 0102', method: 'pickup', date: d(1), time: '18:00', items: [{ sides: ['truffle-fries', 'mac'], qty: 1 }], status: 'Proof sent', notes: 'Extra BBQ sauce please', proof: demoReceipt(1000, 'SR-DEMO2') },
+      { name: 'Andrea Cruz',  phone: '0919 555 0103', method: 'grab', date: d(1), time: '19:00', address: 'Unit 8B, One Serendra, BGC, Taguig', items: [{ sides: ['mash', 'fries'], qty: 1 }, { sides: ['twister', 'corn'], qty: 1 }], status: 'Paid' },
+      { name: 'Joey Tan',     phone: '0920 555 0104', method: 'pickup', date: d(2), time: '13:00', items: [{ sides: ['crisscut', 'truffle-mash'], qty: 3 }], status: 'New' },
+      { name: 'Bea Lim',      phone: '0921 555 0105', method: 'grab', date: d(3), time: '17:00', address: '45 Scout Tuason, Quezon City', items: [{ sides: ['fries', 'fries'], qty: 1 }], status: 'New' },
+    ].map((o, n) => ({
+      ref: 'SR-DEMO' + (n + 1), createdAt: new Date().toISOString(), address: '', notes: '', ...o,
+      total: o.items.reduce((s, i) => s + setPrice(i.sides) * i.qty, 0),
+    }));
+    const existing = loadOrders().filter(o => !o.ref.startsWith('SR-DEMO'));
+    saveOrders([...existing, ...demo]);
+    renderKitchen();
+  };
+
+  // ---------- Simple page switching ----------
+  function go(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (view === 'confirm' ? 'order' : view)));
+    if (view === 'kitchen') renderKitchen();
+    updateMbar();
+    if (location.hash.slice(1) !== view && view !== 'confirm') history.replaceState(null, '', '#' + view);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', () => go(location.hash.slice(1) === 'kitchen' ? 'kitchen' : 'order'));
+
+  // This is a demo: whenever the page opens with no orders saved, load the sample orders
+  // so the kitchen schedule is never empty.
+  if (!loadOrders().length) $('demo').click();
+
+  renderSides();
+  renderCart();
+  go(location.hash.slice(1) === 'kitchen' ? 'kitchen' : 'order');
+})();
+</script>
+</body>
+</html>
