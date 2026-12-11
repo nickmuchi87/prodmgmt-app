@@ -1,32 +1,30 @@
 # Product Management course project
 
-A Next.js + Tailwind web app, deployed on Vercel.
+A plain HTML web app, deployed on Vercel. Every push to `main` updates the live site.
 
 ## One-time setup
 
-1. Install [Node.js 22 LTS](https://nodejs.org), [Git](https://git-scm.com/downloads),
-   the [GitHub CLI](https://cli.github.com) and [Claude Code](https://claude.com/claude-code).
-2. Accept the GitHub invitation to this repo (check your email).
-3. In a terminal:
-
-   ```bash
-   gh auth login
-   gh repo clone nickmuchi87/prodmgmt-app
-   cd prodmgmt-app
-   npm install
-   ```
+1. Create a `coding-projects` folder on your laptop, as in class.
+2. Install the [Claude desktop app](https://claude.com/download) and
+   [GitHub Desktop](https://desktop.github.com). Sign in to both.
+3. Accept the GitHub invitation to this repo (check your email).
+4. In GitHub Desktop: File > Clone repository > `nickmuchi87/prodmgmt-app`, and save it
+   inside your `coding-projects` folder.
+5. In the Claude desktop app, select the code `</>` toggle at the top left and add the
+   `coding-projects/prodmgmt-app` folder to the session.
 
 ## Every time you work
 
-1. Open a terminal in the project folder and run `claude`.
-2. Tell Claude what you want to change, in plain English. It follows the rules in
-   `CLAUDE.md`: it makes a new branch, makes the change and checks that the app still builds.
-3. See the result on your machine: run `npm run dev` and open http://localhost:3000.
-4. When you are happy, ask Claude to "push this and open a pull request".
-5. Nick reviews and merges it. The live site updates after the merge.
+1. In GitHub Desktop, click "Fetch origin", then "Pull origin" if it appears. This gets
+   the other person's latest changes. Do this first, every time.
+2. Tell Claude what you want to change, in plain English.
+3. Check the result: double-click `index.html` to open it in your browser.
+4. In GitHub Desktop, write a short summary of what changed, click "Commit to main",
+   then "Push origin". You can also ask Claude to "commit and push".
+5. Wait about a minute and refresh the live site.
 
 ## Good to know
 
-- You cannot break the live site: only merged pull requests reach it.
+- Small changes, pushed often, are easier to fix than one big change.
 - If something looks wrong, paste the error to Claude and ask what it means.
-- Never paste passwords or API keys into a file in this folder. Ask Nick where they go.
+- This repo is public. Never put passwords, API keys or personal details in it.
