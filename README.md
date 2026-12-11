@@ -11,8 +11,8 @@ A Next.js + Tailwind web app, deployed on Vercel.
 
    ```bash
    gh auth login
-   gh repo clone <owner>/<repo>
-   cd <repo>
+   gh repo clone nickmuchi87/prodmgmt-app
+   cd prodmgmt-app
    npm install
    ```
 
