@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Product Management course project
 
-## Getting Started
+A Next.js + Tailwind web app, deployed on Vercel.
 
-First, run the development server:
+## One-time setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install [Node.js 22 LTS](https://nodejs.org), [Git](https://git-scm.com/downloads),
+   the [GitHub CLI](https://cli.github.com) and [Claude Code](https://claude.com/claude-code).
+2. Accept the GitHub invitation to this repo (check your email).
+3. In a terminal:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```bash
+   gh auth login
+   gh repo clone <owner>/<repo>
+   cd <repo>
+   npm install
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Every time you work
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Open a terminal in the project folder and run `claude`.
+2. Tell Claude what you want to change, in plain English. It follows the rules in
+   `CLAUDE.md`: it makes a new branch, makes the change and checks that the app still builds.
+3. See the result on your machine: run `npm run dev` and open http://localhost:3000.
+4. When you are happy, ask Claude to "push this and open a pull request".
+5. Nick reviews and merges it. The live site updates after the merge.
 
-## Learn More
+## Good to know
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- You cannot break the live site: only merged pull requests reach it.
+- If something looks wrong, paste the error to Claude and ask what it means.
+- Never paste passwords or API keys into a file in this folder. Ask Nick where they go.
